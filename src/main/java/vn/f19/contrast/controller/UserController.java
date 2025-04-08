@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.f19.contrast.dto.CreateUserRequest;
 import vn.f19.contrast.dto.PaginatedResponse;
 import vn.f19.contrast.dto.QueryUserDTO;
 import vn.f19.contrast.dto.ResponseDTO;
@@ -20,32 +21,37 @@ public class UserController {
 	@Autowired
 	private UserService userService;
 
-	@PostMapping
+	//@PostMapping
 	public ResponseDTO<String> createUser(@RequestBody UserDTO userDTO) {
 		return userService.createUser(userDTO);
 	}
+	
+	@PostMapping("/register")
+	public ResponseDTO<String> registerUser(@RequestBody CreateUserRequest request) {
+		return userService.registerUser(request);
+	}
 
-	@GetMapping("/{userId}")
+	//@GetMapping("/{userId}")
 	public ResponseDTO<UserDTO> getUser(@PathVariable String userId) {
 		return userService.getUser(userId);
 	}
 
-	@GetMapping("/getAll")
+	//@GetMapping("/getAll")
 	public ResponseDTO<List<UserDTO>> getAllUsers() {
 		return userService.getAllUsers();
 	}
 
-	@PostMapping("/search")
+	//@PostMapping("/search")
 	public PaginatedResponse<UserDTO> searchUsers(@RequestBody QueryUserDTO queryUserDTO) {
 		return userService.searchUsersFromDatabase(queryUserDTO);
 	}
 
-	@PutMapping("/{userId}")
+	//@PutMapping("/{userId}")
 	public ResponseDTO<String> updateUser(@PathVariable String userId, @RequestBody UserDTO userDTO) {
 		return userService.updateUser(userId, userDTO);
 	}
 
-	@DeleteMapping("/{userId}")
+	//@DeleteMapping("/{userId}")
 	public ResponseDTO<String> deleteUser(@PathVariable String userId) {
 		return userService.deleteUser(userId);
 	}
@@ -55,10 +61,5 @@ public class UserController {
 		return userService.getCurrentUserInfoFromDatabase(authHeader);
 	}
 
-	@GetMapping("/current/role-tree")
-	public ResponseDTO<List<Map<String, Object>>> getCurrentUserRoleTree(
-			@RequestHeader("Authorization") String authHeader) {
-		return userService.getCurrentUserRoleTreeFromDatabase(authHeader);
-	}
 
 }

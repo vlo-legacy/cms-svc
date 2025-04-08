@@ -13,7 +13,6 @@ import vn.f19.contrast.constant.ExportEnum;
 import vn.f19.contrast.dto.GroupDTO;
 import vn.f19.contrast.dto.PaginatedResponse;
 import vn.f19.contrast.dto.QueryGroupDTO;
-import vn.f19.contrast.dto.export.GroupExportDTO;
 import vn.f19.contrast.exception.ResourceNotFoundException;
 import vn.f19.contrast.repository.GroupRepository;
 

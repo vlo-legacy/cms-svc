@@ -3,6 +3,9 @@ package vn.f19.contrast.service.impl;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import java.util.Random;
 
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.representations.idm.CredentialRepresentation;
@@ -31,6 +34,12 @@ import vn.f19.contrast.dto.ForgotPasswordRequest;
 import vn.f19.contrast.dto.ResetPasswordRequest;
 import vn.f19.contrast.entity.PasswordResetToken;
 import vn.f19.contrast.repository.PasswordResetTokenRepository;
+import vn.f19.contrast.dto.SendOtpRequest;
+import vn.f19.contrast.dto.SendOtpResponse;
+import vn.f19.contrast.entity.OtpEntity;
+import vn.f19.contrast.repository.OtpRepository;
+import vn.f19.contrast.dto.VerifyOtpRequest;
+import vn.f19.contrast.dto.VerifyOtpResponse;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -60,6 +69,9 @@ public class AuthServiceImpl implements AuthService {
 
 	@Autowired
 	private PasswordResetTokenRepository passwordResetTokenRepository;
+
+	@Autowired
+	private OtpRepository otpRepository;
 
 	@Override
 	public ResponseEntity<ResponseDTO<LoginResponse>> login(LoginRequest request) {
@@ -420,6 +432,97 @@ public class AuthServiceImpl implements AuthService {
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.internalServerError().body(ResponseDTO.error("Lỗi: " + e.getMessage()));
+		}
+	}
+
+	@Override
+	@Transactional
+	public ResponseEntity<ResponseDTO<SendOtpResponse>> sendOtp(SendOtpRequest request) {
+		try {
+			// Validate phone number
+			if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+				return ResponseEntity.badRequest()
+						.body(ResponseDTO.error("Số điện thoại không được để trống !"));
+			}
+			
+			// Generate 6-digit OTP
+			String otpCode = generateOtp();
+			
+			// Set OTP expiry time (5 minutes from now)
+			LocalDateTime now = LocalDateTime.now();
+			LocalDateTime expiryTime = now.plusMinutes(5);
+			
+			// Save OTP to database
+			OtpEntity otpEntity = new OtpEntity();
+			otpEntity.setPhoneNumber(request.getPhoneNumber());
+			otpEntity.setOtpCode(otpCode);
+			otpEntity.setCreatedAt(now);
+			otpEntity.setExpiryDate(expiryTime);
+			otpEntity.setUsed(false);
+			
+			otpRepository.save(otpEntity);
+			
+			// In a real application, this is where you would call an SMS service to send the OTP
+			// For example: smsService.sendSms(request.getPhoneNumber(), "Your OTP is: " + otpCode);
+			
+			// Create response
+			SendOtpResponse response = new SendOtpResponse();
+			response.setMessage("OTP gửi thành công đến số điện thoại " + request.getPhoneNumber());
+			response.setOtpId(otpEntity.getId().toString());
+			response.setExpiryTimeInMillis(expiryTime.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
+			
+			return ResponseEntity.ok(ResponseDTO.success(response));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(ResponseDTO.error("Lỗi: " + e.getMessage()));
+		}
+	}
+	
+	private String generateOtp() {
+		// Generate a random 6-digit number
+		Random random = new Random();
+		int otp = 100000 + random.nextInt(900000);
+		return String.valueOf(otp);
+	}
+
+	@Override
+	@Transactional
+	public ResponseEntity<ResponseDTO<VerifyOtpResponse>> verifyOtp(VerifyOtpRequest request) {
+		try {
+			// Validate phone number and OTP
+			if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+				VerifyOtpResponse response = new VerifyOtpResponse(false, "Số điện thoại không được để trống !");
+				return ResponseEntity.badRequest().body(ResponseDTO.success(response));
+			}
+			
+			if (request.getOtpCode() == null || request.getOtpCode().trim().isEmpty()) {
+				VerifyOtpResponse response = new VerifyOtpResponse(false, "Mã OTP không được để trống !");
+				return ResponseEntity.badRequest().body(ResponseDTO.success(response));
+			}
+			
+			// Check if OTP is valid
+			Optional<OtpEntity> otpOptional = otpRepository.findByPhoneNumberAndOtpCodeAndUsedFalseAndExpiryDateAfter(
+					request.getPhoneNumber(), 
+					request.getOtpCode(), 
+					LocalDateTime.now()
+			);
+			
+			if (otpOptional.isEmpty()) {
+				VerifyOtpResponse response = new VerifyOtpResponse(false, "Mã OTP không hợp lệ hoặc đã hết hạn !");
+				return ResponseEntity.ok(ResponseDTO.success(response));
+			}
+			
+			// Mark OTP as used
+			OtpEntity otp = otpOptional.get();
+			otp.setUsed(true);
+			otpRepository.save(otp);
+			
+			// OTP is valid
+			VerifyOtpResponse response = new VerifyOtpResponse(true, "Xác thực OTP thành công !");
+			return ResponseEntity.ok(ResponseDTO.success(response));
+		} catch (Exception e) {
+			VerifyOtpResponse response = new VerifyOtpResponse(false, "Lỗi: " + e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ResponseDTO.success(response));
 		}
 	}
 }

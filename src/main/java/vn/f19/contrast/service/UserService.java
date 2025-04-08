@@ -16,6 +16,10 @@ import vn.f19.contrast.dto.ResponseDTO;
 import vn.f19.contrast.dto.UserDTO;
 import vn.f19.contrast.entity.UserEntity;
 import vn.f19.contrast.repository.UserRepository;
+import vn.f19.contrast.dto.CreateUserRequest;
+import vn.f19.contrast.repository.OtpRepository;
+import vn.f19.contrast.entity.OtpEntity;
+import java.time.LocalDateTime;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -37,6 +41,9 @@ public class UserService {
 
 	@Autowired
 	private jakarta.persistence.EntityManager entityManager;
+
+	@Autowired
+	private OtpRepository otpRepository;
 
 	public ResponseDTO<String> createUser(UserDTO userDTO) {
 		try {
@@ -934,65 +941,135 @@ public class UserService {
 			result.put("fullName", firstName.trim() + " " + lastName.trim());
 
 			result.put("email", user.getEmail());
+			
+			// Fetch user attributes
+			List<Object[]> userAttributes = userRepository.getUserAttributesWithOrganization(List.of(userId));
+			Map<String, String> attributes = new HashMap<>();
+			
+			for (Object[] attr : userAttributes) {
+				if (attr[0] == null || attr[1] == null || attr[2] == null)
+					continue;
+					
+				String attrName = (String) attr[1];
+				String attrValue = (String) attr[2];
+				attributes.put(attrName, attrValue);
+			}
+			
+			// Add registration-specific information
+			result.put("phone", attributes.getOrDefault("phone", ""));
+			result.put("occupation", attributes.getOrDefault("occupation", ""));
+			result.put("gender", attributes.getOrDefault("gender", ""));
+			result.put("dateOfBirth", attributes.getOrDefault("dateOfBirth", ""));
 
-			boolean requireChangePassword = true;
-
-			Map<String, List<String>> attributes = new HashMap<>();
-
-			result.put("requireChangePassword", requireChangePassword);
-
+			// Include all attributes for completeness
 			result.put("attributes", attributes);
 
-//			List<Object[]> userGroups = entityManager
-//					.createNativeQuery("SELECT g.id, g.name FROM user_group_membership ugm "
-//							+ "JOIN keycloak_group g ON ugm.group_id = g.id "
-//							+ "WHERE ugm.user_id = :userId "
-//							+ "ORDER BY g.name")
-//					.setParameter("userId", userId).getResultList();
-//
-//			List<String> groupIds = new ArrayList<>();
-//			List<String> groupNames = new ArrayList<>();
-//
-//			for (Object[] group : userGroups) {
-//				if (group[0] != null && group[1] != null) {
-//					groupIds.add((String) group[0]);
-//					groupNames.add((String) group[1]);
-//				}
-//			}
-//
-//			result.put("groupNames", groupNames);
-//			result.put("groupIds", groupIds);
-
-//			String clientUUID = getClientUUIDFromDatabase();
-//			if (clientUUID != null) {
-//				// Get the full role tree and flatten it to include role details
-//				CompletableFuture<ResponseDTO<List<Map<String, Object>>>> roleTreeFuture = CompletableFuture
-//						.supplyAsync(() -> getCurrentUserRoleTreeFromDatabase(authHeader));
-//
-//				// Continue with other operations while role tree is being fetched
-//				List<Object[]> userRoles = userRepository.getUserRolesNative(userId, clientId);
-//				List<Object[]> userGroupRoles = userRepository.getUserGroupRolesNative(userId, clientId);
-//
-//				Set<String> roleNames = new HashSet<>();
-//				for (Object[] role : userRoles) {
-//					if (role[1] != null) {
-//						roleNames.add((String) role[1]);
-//					}
-//				}
-//
-//				for (Object[] role : userGroupRoles) {
-//					if (role[1] != null) {
-//						roleNames.add((String) role[1]);
-//					}
-//				}
-//
-//				List<String> sortedRoleNames = new ArrayList<>(roleNames);
-//				Collections.sort(sortedRoleNames);
-//				result.put("clientRoles", sortedRoleNames);
-//
-//			}
-
 			return ResponseDTO.success(result);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseDTO.error("Lỗi: " + e.getMessage());
+		}
+	}
+
+	public ResponseDTO<String> registerUser(CreateUserRequest request) {
+		try {
+			// Validate required fields
+			if (request.getPhoneNumber() == null || request.getPhoneNumber().trim().isEmpty()) {
+				return ResponseDTO.error("Số điện thoại không được để trống !");
+			}
+			
+			if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+				return ResponseDTO.error("Mật khẩu không được để trống !");
+			}
+			
+			if (request.getConfirmPassword() == null || !request.getPassword().equals(request.getConfirmPassword())) {
+				return ResponseDTO.error("Mật khẩu xác nhận không khớp !");
+			}
+			
+			if (request.getFullName() == null || request.getFullName().trim().isEmpty()) {
+				return ResponseDTO.error("Họ và tên không được để trống !");
+			}
+			
+			if (request.getOccupation() == null || request.getOccupation().trim().isEmpty()) {
+				return ResponseDTO.error("Nghề nghiệp không được để trống !");
+			}
+			
+			if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
+				return ResponseDTO.error("Email không được để trống !");
+			}
+			
+			if (request.getOtpCode() == null || request.getOtpCode().trim().isEmpty()) {
+				return ResponseDTO.error("Mã OTP không được để trống !");
+			}
+			
+			// Validate OTP
+			Optional<OtpEntity> otpOptional = otpRepository.findByPhoneNumberAndOtpCodeAndUsedTrue(
+					request.getPhoneNumber(), 
+					request.getOtpCode()
+			);
+			
+			if (otpOptional.isEmpty()) {
+				return ResponseDTO.error("Mã OTP không hợp lệ hoặc đã hết hạn !");
+			}
+			
+			// Mark OTP as used
+			OtpEntity otp = otpOptional.get();
+			otp.setUsed(true);
+			otpRepository.save(otp);
+			
+			// Check if user with phone number already exists
+			List<UserRepresentation> existingUsers = keycloak.realm(realm).users().search(request.getPhoneNumber());
+			if (!existingUsers.isEmpty()) {
+				return ResponseDTO.error("Số điện thoại đã được đăng ký !");
+			}
+			
+			// Check if email already exists
+			if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+				List<UserRepresentation> existingEmails = keycloak.realm(realm).users()
+						.searchByEmail(request.getEmail(), true);
+				if (!existingEmails.isEmpty()) {
+					return ResponseDTO.error("Email đã tồn tại !");
+				}
+			}
+			
+			// Create credentials
+			CredentialRepresentation credential = new CredentialRepresentation();
+			credential.setType(CredentialRepresentation.PASSWORD);
+			credential.setValue(request.getPassword());
+			credential.setTemporary(false);
+			
+			// Create user
+			UserRepresentation user = new UserRepresentation();
+			user.setUsername(request.getPhoneNumber());
+			user.setFirstName(getFirstName(request.getFullName()));
+			user.setLastName(getLastName(request.getFullName()));
+			user.setEmail(request.getEmail());
+			user.setEnabled(true);
+			user.setCredentials(List.of(credential));
+			
+			// Set attributes
+			Map<String, List<String>> attributes = new HashMap<>();
+			attributes.put("phone", List.of(request.getPhoneNumber()));
+			attributes.put("occupation", List.of(request.getOccupation()));
+			
+			if (request.getDateOfBirth() != null) {
+				attributes.put("dateOfBirth", List.of(request.getDateOfBirth().toString()));
+			}
+			
+			if (request.getGender() != null && !request.getGender().isEmpty()) {
+				attributes.put("gender", List.of(request.getGender()));
+			}
+
+			attributes.put("passwordChanged", List.of("true"));
+			
+			user.setAttributes(attributes);
+			
+			// Create user in Keycloak
+			Response response = keycloak.realm(realm).users().create(user);
+			String userId = CreatedResponseUtil.getCreatedId(response);
+			
+			// Return success message
+			return ResponseDTO.success("Đăng ký tài khoản thành công !");
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ResponseDTO.error("Lỗi: " + e.getMessage());

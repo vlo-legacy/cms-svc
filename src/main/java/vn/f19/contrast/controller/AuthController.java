@@ -16,7 +16,11 @@ import vn.f19.contrast.dto.LoginRequest;
 import vn.f19.contrast.dto.LoginResponse;
 import vn.f19.contrast.dto.ResetPasswordRequest;
 import vn.f19.contrast.dto.ResponseDTO;
+import vn.f19.contrast.dto.SendOtpRequest;
+import vn.f19.contrast.dto.SendOtpResponse;
 import vn.f19.contrast.dto.TokenRequest;
+import vn.f19.contrast.dto.VerifyOtpRequest;
+import vn.f19.contrast.dto.VerifyOtpResponse;
 import vn.f19.contrast.service.AuthService;
 
 @RestController
@@ -61,5 +65,17 @@ public class AuthController {
 	public ResponseEntity<ResponseDTO<String>> resetPassword(@RequestBody ResetPasswordRequest request) {
 		log.info("Reset password request received with token");
 		return loginService.resetPassword(request);
+	}
+	
+	@PostMapping("/send-otp")
+	public ResponseEntity<ResponseDTO<SendOtpResponse>> sendOtp(@RequestBody SendOtpRequest request) {
+		log.info("Send OTP request received for phone number: {}", request.getPhoneNumber());
+		return loginService.sendOtp(request);
+	}
+
+	@PostMapping("/verify-otp")
+	public ResponseEntity<ResponseDTO<VerifyOtpResponse>> verifyOtp(@RequestBody VerifyOtpRequest request) {
+		log.info("Verify OTP request received for phone number: {}", request.getPhoneNumber());
+		return loginService.verifyOtp(request);
 	}
 }

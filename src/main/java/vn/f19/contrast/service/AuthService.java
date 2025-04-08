@@ -8,6 +8,10 @@ import vn.f19.contrast.dto.LoginRequest;
 import vn.f19.contrast.dto.LoginResponse;
 import vn.f19.contrast.dto.ResetPasswordRequest;
 import vn.f19.contrast.dto.ResponseDTO;
+import vn.f19.contrast.dto.SendOtpRequest;
+import vn.f19.contrast.dto.SendOtpResponse;
+import vn.f19.contrast.dto.VerifyOtpRequest;
+import vn.f19.contrast.dto.VerifyOtpResponse;
 
 
 public interface AuthService {
@@ -23,5 +27,9 @@ public interface AuthService {
 	ResponseEntity<ResponseDTO<String>> forgotPassword(ForgotPasswordRequest request);
 	
 	ResponseEntity<ResponseDTO<String>> resetPassword(ResetPasswordRequest request);
+	
+	ResponseEntity<ResponseDTO<SendOtpResponse>> sendOtp(SendOtpRequest request);
+	
+	ResponseEntity<ResponseDTO<VerifyOtpResponse>> verifyOtp(VerifyOtpRequest request);
 
 }
