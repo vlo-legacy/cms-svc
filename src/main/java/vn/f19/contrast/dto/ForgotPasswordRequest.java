@@ -10,6 +10,5 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ForgotPasswordRequest {
-    private String email;
-    private String baseUrl;
+    private String phoneNumber;
 } 

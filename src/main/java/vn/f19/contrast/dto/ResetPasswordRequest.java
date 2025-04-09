@@ -10,7 +10,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResetPasswordRequest {
-    private String token;
+    private String phoneNumber;
+    private String otpCode;
     private String newPassword;
     private String confirmPassword;
 } 

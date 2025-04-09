@@ -943,7 +943,7 @@ public class UserService {
 			result.put("email", user.getEmail());
 			
 			// Fetch user attributes
-			List<Object[]> userAttributes = userRepository.getUserAttributesWithOrganization(List.of(userId));
+			List<Object[]> userAttributes = userRepository.getUserAttributes(List.of(userId));
 			Map<String, String> attributes = new HashMap<>();
 			
 			for (Object[] attr : userAttributes) {
@@ -961,8 +961,7 @@ public class UserService {
 			result.put("gender", attributes.getOrDefault("gender", ""));
 			result.put("dateOfBirth", attributes.getOrDefault("dateOfBirth", ""));
 
-			// Include all attributes for completeness
-			result.put("attributes", attributes);
+
 
 			return ResponseDTO.success(result);
 		} catch (Exception e) {

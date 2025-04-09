@@ -57,7 +57,6 @@ public class AuthController {
 	
 	@PostMapping("/forgot-password")
 	public ResponseEntity<ResponseDTO<String>> forgotPassword(@RequestBody ForgotPasswordRequest request) {
-		log.info("Forgot password request received for email: {}", request.getEmail());
 		return loginService.forgotPassword(request);
 	}
 	

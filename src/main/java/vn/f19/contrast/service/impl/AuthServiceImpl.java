@@ -328,44 +328,26 @@ public class AuthServiceImpl implements AuthService {
 	@Transactional
 	public ResponseEntity<ResponseDTO<String>> forgotPassword(ForgotPasswordRequest request) {
 		try {
-			String email = request.getEmail();
-			String baseUrl = request.getBaseUrl();
+			String phoneNumber = request.getPhoneNumber();
 			
-			if (email == null || email.trim().isEmpty()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error("Email không được để trống"));
+			// Validate phone number
+			if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+				return ResponseEntity.badRequest()
+						.body(ResponseDTO.error("Số điện thoại không được để trống !"));
 			}
 			
-			if (baseUrl == null || baseUrl.trim().isEmpty()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error(
-						"Email không tồn tại trong hệ thống !"));
+			// Create and send OTP
+			SendOtpRequest otpRequest = new SendOtpRequest(phoneNumber);
+			ResponseEntity<ResponseDTO<SendOtpResponse>> otpResponse = sendOtp(otpRequest);
+			
+			if (otpResponse.getStatusCode() == HttpStatus.OK && otpResponse.getBody() != null 
+					&& otpResponse.getBody().getStatus() == 1) {
+				return ResponseEntity.ok(ResponseDTO.success("Mã OTP đã được gửi đến số điện thoại của bạn"));
+			} else {
+				// If there was an error sending OTP, return the error
+				String errorMsg = otpResponse.getBody() != null ? otpResponse.getBody().getError() : "Không thể gửi OTP";
+				return ResponseEntity.status(otpResponse.getStatusCode()).body(ResponseDTO.error(errorMsg));
 			}
-
-			// Find user by email
-			List<UserRepresentation> users = keycloak.realm(keycloakRealm).users().searchByEmail(email, true);
-			if (users.isEmpty()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error(
-						"Email không tồn tại trong hệ thống !"));
-			}
-
-			UserRepresentation user = users.get(0);
-			String userId = user.getId();
-			String username = user.getUsername();
-
-			passwordResetTokenRepository.findByUserId(userId).ifPresent(token -> {
-				passwordResetTokenRepository.delete(token);
-			});
-
-			PasswordResetToken resetToken = new PasswordResetToken(userId, email);
-			passwordResetTokenRepository.save(resetToken);
-
-			String resetLink = baseUrl + "?token=" + resetToken.getToken();
-
-			//boolean emailSent = emailService.sendPasswordResetEmail(email, username, resetLink);
-			//if (!emailSent) {
-			//	return ResponseEntity.internalServerError().body(ResponseDTO.error("Không thể gửi email đặt lại mật khẩu"));
-			//}
-
-			return ResponseEntity.ok(ResponseDTO.success("Hướng dẫn đặt lại mật khẩu đã được gửi đến email của bạn"));
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.internalServerError().body(ResponseDTO.error("Lỗi: " + e.getMessage()));
@@ -376,12 +358,18 @@ public class AuthServiceImpl implements AuthService {
 	@Transactional
 	public ResponseEntity<ResponseDTO<String>> resetPassword(ResetPasswordRequest request) {
 		try {
-			String token = request.getToken();
+			String phoneNumber = request.getPhoneNumber();
+			String otpCode = request.getOtpCode();
 			String newPassword = request.getNewPassword();
 			String confirmPassword = request.getConfirmPassword();
 
-			if (token == null || token.trim().isEmpty()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error("Token không hợp lệ"));
+			// Validate inputs
+			if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+				return ResponseEntity.badRequest().body(ResponseDTO.error("Số điện thoại không được để trống"));
+			}
+
+			if (otpCode == null || otpCode.trim().isEmpty()) {
+				return ResponseEntity.badRequest().body(ResponseDTO.error("Mã OTP không được để trống"));
 			}
 
 			if (newPassword == null || newPassword.trim().isEmpty()) {
@@ -393,22 +381,35 @@ public class AuthServiceImpl implements AuthService {
 						.body(ResponseDTO.error("Mật khẩu mới và xác nhận mật khẩu không trùng khớp"));
 			}
 
-			// Find the token
-			Optional<PasswordResetToken> optionalToken = passwordResetTokenRepository.findByToken(token);
-			if (optionalToken.isEmpty()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error("Token không hợp lệ hoặc đã hết hạn"));
+			// First, verify the OTP
+			VerifyOtpRequest verifyRequest = new VerifyOtpRequest();
+			verifyRequest.setPhoneNumber(phoneNumber);
+			verifyRequest.setOtpCode(otpCode);
+			
+			ResponseEntity<ResponseDTO<VerifyOtpResponse>> verifyResponse = verifyOtp(verifyRequest);
+			
+			// Check if OTP verification was successful
+			if (verifyResponse.getStatusCode() != HttpStatus.OK || 
+					verifyResponse.getBody() == null || 
+					verifyResponse.getBody().getStatus() != 1 ||
+					verifyResponse.getBody().getData() == null ||
+					!verifyResponse.getBody().getData().isVerified()) {
+				
+				String errorMsg = (verifyResponse.getBody() != null && verifyResponse.getBody().getData() != null) 
+						? verifyResponse.getBody().getData().getMessage() 
+						: "Mã OTP không hợp lệ hoặc đã hết hạn";
+				
+				return ResponseEntity.badRequest().body(ResponseDTO.error(errorMsg));
 			}
-
-			PasswordResetToken resetToken = optionalToken.get();
-
-			// Check if token is expired or already used
-			if (resetToken.isExpired() || resetToken.isUsed()) {
-				return ResponseEntity.badRequest().body(ResponseDTO.error(
-						"Token đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu đặt lại mật khẩu mới."));
+			
+			// Find the user by phone number
+			List<UserRepresentation> users = keycloak.realm(keycloakRealm).users().search(phoneNumber, null, null, null, 0, 1);
+			if (users.isEmpty()) {
+				return ResponseEntity.badRequest().body(ResponseDTO.error("Không tìm thấy tài khoản với số điện thoại này"));
 			}
-
-			// Get the user
-			String userId = resetToken.getUserId();
+			
+			UserRepresentation user = users.get(0);
+			String userId = user.getId();
 			
 			// Update the password
 			CredentialRepresentation credential = new CredentialRepresentation();
@@ -418,10 +419,7 @@ public class AuthServiceImpl implements AuthService {
 
 			keycloak.realm(keycloakRealm).users().get(userId).resetPassword(credential);
 
-			resetToken.setUsed(true);
-			passwordResetTokenRepository.save(resetToken);
-
-			UserRepresentation user = keycloak.realm(keycloakRealm).users().get(userId).toRepresentation();
+			// Update user attributes
 			if (user.getAttributes() == null) {
 				user.setAttributes(new HashMap<>());
 			}
