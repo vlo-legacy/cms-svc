@@ -10,10 +10,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>vn.f19.truecaller</groupId>
-    <artifactId>score-svc</artifactId>
+    <artifactId>cms-svc</artifactId>
     <version>0.0.1</version>
-    <name>score-svc</name>
-    <description>truecaller score-svc</description>
+    <name>cms-svc</name>
+    <description>truecaller cms-svc</description>
     <properties>
         <java.version>17</java.version>
     </properties>
