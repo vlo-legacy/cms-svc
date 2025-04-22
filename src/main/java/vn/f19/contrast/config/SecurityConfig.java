@@ -1,8 +1,5 @@
 package vn.f19.contrast.config;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,13 +12,12 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.List;
+
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-
-	@Autowired
-	private KeycloakClientRoleConverter keycloakClientRoleConverter;
 
 	@Bean
 	public SecurityFilterChain configurePaths(HttpSecurity http,
@@ -44,7 +40,7 @@ public class SecurityConfig {
 
 	private Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter() {
 		JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
-		jwtConverter.setJwtGrantedAuthoritiesConverter(keycloakClientRoleConverter);
+//		jwtConverter.setJwtGrantedAuthoritiesConverter(keycloakClientRoleConverter);
 		return jwtConverter;
 	}
 
