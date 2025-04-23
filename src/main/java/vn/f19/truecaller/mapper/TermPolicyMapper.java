@@ -7,8 +7,8 @@ import vn.f19.truecaller.entity.TermPolicy;
 
 @Mapper(componentModel = "spring")
 public abstract class TermPolicyMapper {
+    @Mapping(target = "isActive", ignore = true)
     public abstract TermPolicy toEntity(TermPolicyReqDto termPolicyReqDto);
 
-//    @Mapping(target = "id", ignore = true)
     public abstract void update(@MappingTarget TermPolicy termPolicy, TermPolicyReqDto termPolicyReqDto);
 }

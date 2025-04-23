@@ -3,6 +3,7 @@ package vn.f19.truecaller.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.f19.truecaller.entity.TermPolicy;
 
@@ -15,5 +16,6 @@ public interface TermPolicyRepository extends JpaRepository<TermPolicy, Long> {
 
     Page<TermPolicy> findAllByIsActive(Boolean isActive, Pageable pageable);
 
+    @Query("SELECT tp FROM TermPolicy tp")
     Page<TermPolicy> getAll(Pageable pageable);
 }
