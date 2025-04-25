@@ -2,20 +2,23 @@ package vn.f19.truecaller.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import vn.f19.truecaller.dto.res.TermPolicyResDto;
 import vn.f19.truecaller.entity.TermPolicy;
 
-import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TermPolicyRepository extends JpaRepository<TermPolicy, Long> {
-    Optional<TermPolicy> findByVersionAndIsActive(Integer version, boolean isActive);
+public interface TermPolicyRepository extends JpaRepository<TermPolicy, String>, JpaSpecificationExecutor<TermPolicy> {
+    Optional<TermPolicy> findByVersionAndStatus(Integer version, boolean isActive);
 
-    Page<TermPolicy> findAllByIsActive(Boolean isActive, Pageable pageable);
+    @Query("SELECT new vn.f19.truecaller.dto.res.TermPolicyResDto(tp.id, tp.policyName, tp.version, tp.content, tp.status, tp.createdDate) " +
+            "FROM TermPolicy tp WHERE tp.status = true")
+    Page<TermPolicyResDto> findAllByStatus(Pageable pageable);
 
-    @Query("SELECT tp FROM TermPolicy tp")
-    Page<TermPolicy> getAll(Pageable pageable);
+    Page<TermPolicy> findAll(Specification<TermPolicy> spec, Pageable pageable);
 }

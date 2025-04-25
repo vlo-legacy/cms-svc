@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.UuidGenerator;
 
 @Getter
 @Setter
@@ -15,8 +16,9 @@ import lombok.Setter;
 public class TermPolicy extends Audit {
     @Id
     @Column(nullable = false, updatable = false)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @UuidGenerator
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
 
     @Column(nullable = false)
     private Integer version;
@@ -27,14 +29,14 @@ public class TermPolicy extends Audit {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(name = "is_active", nullable = false)
-    private Boolean isActive = true;
+    @Column(name = "status", nullable = false)
+    private Boolean status = true;
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -62,11 +64,11 @@ public class TermPolicy extends Audit {
         this.content = content;
     }
 
-    public Boolean getIsActive() {
-        return isActive;
+    public Boolean getStatus() {
+        return status;
     }
 
-    public void setIsActive(Boolean active) {
-        isActive = active;
+    public void setStatus(Boolean status) {
+        this.status = status;
     }
 }

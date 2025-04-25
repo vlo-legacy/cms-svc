@@ -8,7 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TermPolicyReqDto {
-    private Long id;
+    private String id;
 
     @NotBlank(message = "Phiên bản không được để trống")
     private Integer version;
@@ -20,13 +20,13 @@ public class TermPolicyReqDto {
     @NotNull(message = "Tên chính sách không được để trống!")
     private String content;
 
-    private boolean active = true;
+    private boolean status;
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -54,11 +54,11 @@ public class TermPolicyReqDto {
         this.content = content;
     }
 
-    public boolean isActive() {
-        return active;
+    public boolean isStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
+    public void setStatus(boolean status) {
+        this.status = status;
     }
 }
