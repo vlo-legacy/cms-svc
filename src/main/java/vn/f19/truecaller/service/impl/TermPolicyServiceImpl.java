@@ -17,6 +17,9 @@ import vn.f19.truecaller.mapper.TermPolicyMapper;
 import vn.f19.truecaller.repository.TermPolicyRepository;
 import vn.f19.truecaller.service.TermPolicyService;
 
+import java.sql.Timestamp;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,11 +99,19 @@ public class TermPolicyServiceImpl implements TermPolicyService {
             }
 
             if (searchPolicyReqDto.getStartDate() != null) {
-                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("createdDate"), searchPolicyReqDto.getStartDate()));
+                try {
+                    predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("createdDate"), convertStringToTimestamp(searchPolicyReqDto.getStartDate())));
+                } catch (ParseException e) {
+                    throw new RuntimeException(e);
+                }
             }
 
             if (searchPolicyReqDto.getEndDate() != null) {
-                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdDate"), searchPolicyReqDto.getEndDate()));
+                try {
+                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdDate"), convertStringToTimestamp(searchPolicyReqDto.getEndDate())));
+                } catch (ParseException e) {
+                    throw new RuntimeException(e);
+                }
             }
 
             if (searchPolicyReqDto.getIsActive() != null) {
@@ -109,5 +120,10 @@ public class TermPolicyServiceImpl implements TermPolicyService {
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    public static Timestamp convertStringToTimestamp(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+        return new Timestamp(dateFormat.parse(dateString).getTime());
     }
 }
