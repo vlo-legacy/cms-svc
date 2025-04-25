@@ -1,17 +1,24 @@
 package vn.f19.truecaller.service.impl;
 
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import vn.f19.truecaller.dto.PaginatedResponseDto;
+import vn.f19.truecaller.dto.PaginateDataDto;
 import vn.f19.truecaller.dto.ResponseDto;
+import vn.f19.truecaller.dto.req.SearchPolicyReqDto;
 import vn.f19.truecaller.dto.req.TermPolicyReqDto;
+import vn.f19.truecaller.dto.res.TermPolicyResDto;
 import vn.f19.truecaller.entity.TermPolicy;
 import vn.f19.truecaller.exception.NotFoundException;
 import vn.f19.truecaller.mapper.TermPolicyMapper;
 import vn.f19.truecaller.repository.TermPolicyRepository;
 import vn.f19.truecaller.service.TermPolicyService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,22 +27,25 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     private final TermPolicyRepository termPolicyRepository;
 
     @Override
-    public PaginatedResponseDto<TermPolicy> getTermPolicies(Pageable pageable) {
-        Page<TermPolicy> termPolicies = termPolicyRepository.findAllByIsActive(Boolean.TRUE, pageable);
-        return new PaginatedResponseDto<>(termPolicies);
+    public ResponseDto getTermPolicies(Pageable pageable) {
+        Page<TermPolicyResDto> termPolicies = termPolicyRepository.findAllByStatus(pageable);
+        return new ResponseDto(new PaginateDataDto<>(termPolicies));
     }
 
     @Override
-    public PaginatedResponseDto<TermPolicy> getLists(Pageable pageable) {
-        Page<TermPolicy> termPolicies = termPolicyRepository.getAll(pageable);
-        return new PaginatedResponseDto<>(termPolicies);
+    public ResponseDto getLists(SearchPolicyReqDto searchPolicyReqDto, Pageable pageable) {
+        Page<TermPolicy> termPolicies = termPolicyRepository
+                .findAll(termPolicySpecification(searchPolicyReqDto), pageable);
+        List<TermPolicyResDto> termPoliciesDto = termPolicyMapper.toResDto(termPolicies.getContent());
+        return new ResponseDto(new PaginateDataDto<>(termPolicies, termPoliciesDto));
     }
 
     @Override
-    public ResponseDto detail(Integer version) {
-        TermPolicy termPolicy = termPolicyRepository.findByVersionAndIsActive(version, Boolean.TRUE)
+    public String detail(Integer version) {
+        TermPolicy termPolicy = termPolicyRepository.findByVersionAndStatus(version, Boolean.TRUE)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách"));
-        return new ResponseDto(termPolicy);
+        termPolicy.setContent("<body><html>" + termPolicy.getContent() + "</body></html>");
+        return termPolicy.getContent();
     }
 
     @Override
@@ -46,7 +56,7 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     }
 
     @Override
-    public ResponseDto update(TermPolicyReqDto termPolicyReqDto, Long id) {
+    public ResponseDto update(TermPolicyReqDto termPolicyReqDto, String id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách: " + id));
         termPolicyMapper.update(termPolicy, termPolicyReqDto);
@@ -55,18 +65,49 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     }
 
     @Override
-    public void changeStatus(Long id) {
+    public void changeStatus(String id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setIsActive(!termPolicy.getIsActive());
+        termPolicy.setStatus(!termPolicy.getStatus());
         termPolicyRepository.save(termPolicy);
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(String id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setIsActive(Boolean.FALSE);
+        termPolicy.setStatus(Boolean.FALSE);
         termPolicyRepository.save(termPolicy);
+    }
+
+    private static Specification<TermPolicy> termPolicySpecification(SearchPolicyReqDto searchPolicyReqDto) {
+        return (root, query, criteriaBuilder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (searchPolicyReqDto.getKeySearch() != null && !searchPolicyReqDto.getKeySearch().isEmpty()) {
+                predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.like(root.get("policyName"), "%" + searchPolicyReqDto.getKeySearch() + "%"),
+                        criteriaBuilder.like(root.get("content"), "%" + searchPolicyReqDto.getKeySearch() + "%")
+                ));
+            }
+
+            if (searchPolicyReqDto.getVersion() != null && !searchPolicyReqDto.getVersion().isEmpty()) {
+                predicates.add(criteriaBuilder.equal(root.get("version"), searchPolicyReqDto.getVersion()));
+            }
+
+            if (searchPolicyReqDto.getStartDate() != null) {
+                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("createdDate"), searchPolicyReqDto.getStartDate()));
+            }
+
+            if (searchPolicyReqDto.getEndDate() != null) {
+                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdDate"), searchPolicyReqDto.getEndDate()));
+            }
+
+            if (searchPolicyReqDto.getIsActive() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("status"), searchPolicyReqDto.getIsActive()));
+            }
+
+            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
+        };
     }
 }
