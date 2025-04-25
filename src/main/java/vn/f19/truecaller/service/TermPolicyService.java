@@ -1,23 +1,24 @@
 package vn.f19.truecaller.service;
 
 import org.springframework.data.domain.Pageable;
-import vn.f19.truecaller.dto.PaginatedResponseDto;
+import vn.f19.truecaller.dto.PaginateDataDto;
 import vn.f19.truecaller.dto.ResponseDto;
+import vn.f19.truecaller.dto.req.SearchPolicyReqDto;
 import vn.f19.truecaller.dto.req.TermPolicyReqDto;
 import vn.f19.truecaller.entity.TermPolicy;
 
 public interface TermPolicyService {
-    PaginatedResponseDto<TermPolicy> getTermPolicies(Pageable pageable);
+    ResponseDto getTermPolicies(Pageable pageable);
 
-    PaginatedResponseDto<TermPolicy> getLists(Pageable pageable);
+    ResponseDto getLists(SearchPolicyReqDto searchPolicyReqDto, Pageable pageable);
 
-    ResponseDto detail(Integer version);
+    String detail(Integer version);
 
     ResponseDto save(TermPolicyReqDto termPolicyReqDto);
 
-    ResponseDto update(TermPolicyReqDto termPolicyReqDto, Long id);
+    ResponseDto update(TermPolicyReqDto termPolicyReqDto, String id);
 
-    void changeStatus(Long id);
+    void changeStatus(String id);
 
-    void delete(Long id);
+    void delete(String id);
 }
