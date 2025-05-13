@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.domain.dto.res;
+package vn.f19.truecaller.app.domain.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

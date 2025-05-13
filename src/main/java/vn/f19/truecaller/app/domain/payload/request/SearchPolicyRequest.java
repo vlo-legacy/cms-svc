@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.domain.dto.req;
+package vn.f19.truecaller.app.domain.payload.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchPolicyReqDto {
+public class SearchPolicyRequest {
     private String keySearch;
     private String version;
     private String startDate;
