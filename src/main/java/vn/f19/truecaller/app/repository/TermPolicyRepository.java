@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface TermPolicyRepository extends JpaRepository<TermPolicy, String>, JpaSpecificationExecutor<TermPolicy> {
     Optional<TermPolicy> findByVersionAndStatus(Integer version, boolean isActive);
 
-    @Query("SELECT new vn.f19.truecaller.app.domain.dto.TermPolicyResDto(tp.id, tp.policyName, tp.version, tp.content, tp.status, tp.createdDate) " +
+    @Query("SELECT new vn.f19.truecaller.app.domain.dto.TermPolicyResDto(tp.id, tp.name, tp.version, tp.content, tp.status, tp.createdDate) " +
             "FROM TermPolicy tp WHERE tp.status = true")
     Page<TermPolicyResDto> findAllByStatus(Pageable pageable);
 

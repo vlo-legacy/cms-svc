@@ -5,7 +5,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.UuidGenerator;
+import vn.f19.truecaller.app.common.enums.Status;
+
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -13,62 +17,24 @@ import org.hibernate.annotations.UuidGenerator;
 @Table(name = "term_policy")
 @AllArgsConstructor
 @NoArgsConstructor
+@FieldNameConstants
 public class TermPolicy extends Audit {
     @Id
-    @Column(nullable = false, updatable = false)
+    @GeneratedValue
     @UuidGenerator
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    @Column(columnDefinition = "UUID", updatable = false, nullable = false)
+    private UUID id;
 
     @Column(nullable = false)
-    private Integer version;
+    private String version;
 
-    @Column(name = "policy_name", nullable = false, length = 255)
-    private String policyName;
+    @Column(name = "name", nullable = false)
+    private String name;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
     @Column(name = "status", nullable = false)
-    private Boolean status = true;
+    private Status status = Status.ACTIVE;
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public Integer getVersion() {
-        return version;
-    }
-
-    public void setVersion(Integer version) {
-        this.version = version;
-    }
-
-    public String getPolicyName() {
-        return policyName;
-    }
-
-    public void setPolicyName(String policyName) {
-        this.policyName = policyName;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public Boolean getStatus() {
-        return status;
-    }
-
-    public void setStatus(Boolean status) {
-        this.status = status;
-    }
 }

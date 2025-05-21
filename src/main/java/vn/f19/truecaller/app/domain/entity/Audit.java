@@ -10,7 +10,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Setter
 @Getter
@@ -18,11 +18,13 @@ import java.util.Date;
 @EntityListeners(AuditingEntityListener.class)
 @FieldNameConstants
 public class Audit {
+
 	@JsonIgnore
 	@CreationTimestamp
-	private Date createdDate;
+	private LocalDateTime createdAt;
 
 	@JsonIgnore
 	@UpdateTimestamp
-	private Date updatedDate;
+	private LocalDateTime updatedAt;
+
 }

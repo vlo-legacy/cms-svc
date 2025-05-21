@@ -6,15 +6,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import vn.f19.truecaller.app.common.enums.Status;
 import vn.f19.truecaller.app.domain.dto.PaginateDataDto;
+import vn.f19.truecaller.app.domain.dto.TermPolicyResDto;
+import vn.f19.truecaller.app.domain.entity.Audit;
+import vn.f19.truecaller.app.domain.entity.TermPolicy;
+import vn.f19.truecaller.app.domain.mapper.TermPolicyMapper;
 import vn.f19.truecaller.app.domain.payload.request.SearchPolicyRequest;
 import vn.f19.truecaller.app.domain.payload.request.TermPolicyRequest;
-import vn.f19.truecaller.app.domain.dto.TermPolicyResDto;
-import vn.f19.truecaller.app.domain.entity.TermPolicy;
-import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
-import vn.f19.truecaller.app.domain.mapper.TermPolicyMapper;
 import vn.f19.truecaller.app.repository.TermPolicyRepository;
 import vn.f19.truecaller.app.service.TermPolicyService;
+import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 
 import java.sql.Timestamp;
 import java.text.ParseException;
@@ -54,7 +56,7 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     public String save(TermPolicyRequest termPolicyRequest) {
         TermPolicy termPolicy = termPolicyMapper.toEntity(termPolicyRequest);
         termPolicyRepository.save(termPolicy);
-        return termPolicy.getId();
+        return termPolicy.getId().toString();
     }
 
     @Override
@@ -63,14 +65,14 @@ public class TermPolicyServiceImpl implements TermPolicyService {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách: " + id));
         termPolicyMapper.partialUpdate(termPolicy, termPolicyRequest);
         termPolicyRepository.save(termPolicy);
-        return termPolicy.getId();
+        return termPolicy.getId().toString();
     }
 
     @Override
     public void changeStatus(String id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setStatus(!termPolicy.getStatus());
+        termPolicy.setStatus(termPolicy.getStatus().equals(Status.INACTIVE) ? Status.ACTIVE : Status.INACTIVE);
         termPolicyRepository.save(termPolicy);
     }
 
@@ -78,7 +80,7 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     public void delete(String id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setStatus(Boolean.FALSE);
+        termPolicy.setStatus(Status.DELETED);
         termPolicyRepository.save(termPolicy);
     }
 
@@ -88,18 +90,18 @@ public class TermPolicyServiceImpl implements TermPolicyService {
 
             if (searchPolicyRequest.getKeySearch() != null && !searchPolicyRequest.getKeySearch().isEmpty()) {
                 predicates.add(criteriaBuilder.or(
-                        criteriaBuilder.like(root.get("policyName"), "%" + searchPolicyRequest.getKeySearch() + "%"),
-                        criteriaBuilder.like(root.get("content"), "%" + searchPolicyRequest.getKeySearch() + "%")
+                        criteriaBuilder.like(root.get(TermPolicy.Fields.name), "%" + searchPolicyRequest.getKeySearch() + "%"),
+                        criteriaBuilder.like(root.get(TermPolicy.Fields.content), "%" + searchPolicyRequest.getKeySearch() + "%")
                 ));
             }
 
             if (searchPolicyRequest.getVersion() != null && !searchPolicyRequest.getVersion().isEmpty()) {
-                predicates.add(criteriaBuilder.equal(root.get("version"), searchPolicyRequest.getVersion()));
+                predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.version), searchPolicyRequest.getVersion()));
             }
 
             if (searchPolicyRequest.getStartDate() != null) {
                 try {
-                    predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("createdDate"), convertStringToTimestamp(searchPolicyRequest.getStartDate())));
+                    predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get(Audit.Fields.createdAt), convertStringToTimestamp(searchPolicyRequest.getStartDate())));
                 } catch (ParseException e) {
                     throw new RuntimeException(e);
                 }
@@ -107,14 +109,14 @@ public class TermPolicyServiceImpl implements TermPolicyService {
 
             if (searchPolicyRequest.getEndDate() != null) {
                 try {
-                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdDate"), convertStringToTimestamp(searchPolicyRequest.getEndDate())));
+                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get(Audit.Fields.createdAt), convertStringToTimestamp(searchPolicyRequest.getEndDate())));
                 } catch (ParseException e) {
                     throw new RuntimeException(e);
                 }
             }
 
             if (searchPolicyRequest.getIsActive() != null) {
-                predicates.add(criteriaBuilder.equal(root.get("status"), searchPolicyRequest.getIsActive()));
+                predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.status), searchPolicyRequest.getIsActive()));
             }
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
