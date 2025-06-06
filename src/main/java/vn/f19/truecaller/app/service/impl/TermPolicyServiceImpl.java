@@ -32,8 +32,9 @@ public class TermPolicyServiceImpl implements TermPolicyService {
 
     @Override
     public PaginateDataDto<TermPolicyResDto> getTermPolicies(Pageable pageable) {
-        Page<TermPolicyResDto> termPolicies = termPolicyRepository.findAllByStatus(pageable);
-        return new PaginateDataDto<>(termPolicies);
+        Page<TermPolicy> termPolicies = termPolicyRepository.findAllByStatus(pageable);
+        List<TermPolicyResDto> termPoliciesDto = termPolicyMapper.toResDto(termPolicies.getContent());
+        return new PaginateDataDto<>(termPolicies, termPoliciesDto);
     }
 
     @Override
@@ -45,8 +46,8 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     }
 
     @Override
-    public String detail(Integer version) {
-        TermPolicy termPolicy = termPolicyRepository.findByVersionAndStatus(version, Boolean.TRUE)
+    public String detail(String version) {
+        TermPolicy termPolicy = termPolicyRepository.findByVersionAndStatus(version, Status.ACTIVE)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách"));
         termPolicy.setContent("<body><html>" + termPolicy.getContent() + "</body></html>");
         return termPolicy.getContent();

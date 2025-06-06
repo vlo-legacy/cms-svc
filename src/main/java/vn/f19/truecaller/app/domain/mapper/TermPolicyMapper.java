@@ -10,5 +10,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public abstract class TermPolicyMapper implements EntityMapper<TermPolicyRequest, TermPolicy> {
+    public abstract TermPolicyResDto toResDto(TermPolicy termPolicies);
     public abstract List<TermPolicyResDto> toResDto(List<TermPolicy> termPolicies);
 }

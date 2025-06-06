@@ -35,7 +35,7 @@ public class TermPolicyController {
     }
 
     @GetMapping("/{version}")
-    public ResponseEntity<?> webViewByVersion(@PathVariable Integer version) {
+    public ResponseEntity<?> webViewByVersion(@PathVariable String version) {
         return ResponseEntity.ok()
                 .header("Content-Type", "text/html")
                 .body(termPolicyService.detail(version));

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import vn.f19.truecaller.app.common.enums.Status;
 import vn.f19.truecaller.app.domain.dto.TermPolicyResDto;
 import vn.f19.truecaller.app.domain.entity.TermPolicy;
 
@@ -14,11 +15,11 @@ import java.util.Optional;
 
 @Repository
 public interface TermPolicyRepository extends JpaRepository<TermPolicy, String>, JpaSpecificationExecutor<TermPolicy> {
-    Optional<TermPolicy> findByVersionAndStatus(Integer version, boolean isActive);
+    Optional<TermPolicy> findByVersionAndStatus(String version, Status status);
 
-    @Query("SELECT new vn.f19.truecaller.app.domain.dto.TermPolicyResDto(tp.id, tp.name, tp.version, tp.content, tp.status, tp.createdDate) " +
-            "FROM TermPolicy tp WHERE tp.status = true")
-    Page<TermPolicyResDto> findAllByStatus(Pageable pageable);
+    @Query("SELECT tp " +
+            "FROM TermPolicy tp WHERE tp.status = 1")
+    Page<TermPolicy> findAllByStatus(Pageable pageable);
 
     Page<TermPolicy> findAll(Specification<TermPolicy> spec, Pageable pageable);
 }

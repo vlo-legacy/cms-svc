@@ -11,7 +11,7 @@ public interface TermPolicyService {
 
     PaginateDataDto<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable);
 
-    String detail(Integer version);
+    String detail(String version);
 
     String save(TermPolicyRequest termPolicyRequest);
 
