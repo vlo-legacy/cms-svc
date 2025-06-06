@@ -1,5 +1,7 @@
 server:
   port: 8093
+  servlet:
+    context-path: /cms
 spring:
   kafka:
     bootstrap-servers: 103.17.140.141:9092
@@ -33,7 +35,7 @@ spring:
 security:
   authentication:
     unsecure:
-      paths: /v1/**, /swagger-ui/**, /actuator/**
+      paths: /cms/v1/**, /swagger-ui/**, /actuator/**, /cms/v1/countries, /cms/v1/banks
   authorization:
     url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
 springdoc:
