@@ -35,7 +35,7 @@ spring:
 security:
   authentication:
     unsecure:
-      paths: /cms/v1/**, /swagger-ui/**, /actuator/**, /cms/v1/countries, /cms/v1/banks
+      paths: /swagger-ui/**, /actuator/**, /v1/countries, /v1/banks
   authorization:
     url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
 springdoc:
