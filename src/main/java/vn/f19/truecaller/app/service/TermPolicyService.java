@@ -1,23 +1,29 @@
 package vn.f19.truecaller.app.service;
 
 import org.springframework.data.domain.Pageable;
+import vn.f19.truecaller.app.common.enums.PolicyStatus;
+import vn.f19.truecaller.app.common.enums.PolicyType;
 import vn.f19.truecaller.app.domain.dto.PaginateDataDto;
 import vn.f19.truecaller.app.domain.dto.TermPolicyResDto;
+import vn.f19.truecaller.app.domain.payload.request.PolicyChangeStatus;
 import vn.f19.truecaller.app.domain.payload.request.TermPolicyRequest;
 import vn.f19.truecaller.app.domain.payload.request.SearchPolicyRequest;
+import vn.f19.truecaller.fw.web.rest.base.PagingResponse;
+
+import java.util.UUID;
 
 public interface TermPolicyService {
-    PaginateDataDto<TermPolicyResDto> getTermPolicies(Pageable pageable);
+    PagingResponse<TermPolicyResDto> getTermPolicies(Pageable pageable);
 
-    PaginateDataDto<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable);
+    PagingResponse<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable);
 
-    String detail(String version);
+    String detail(PolicyType policyType);
 
     String save(TermPolicyRequest termPolicyRequest);
 
-    String update(TermPolicyRequest termPolicyRequest, String id);
+    String update(TermPolicyRequest termPolicyRequest, UUID id);
 
-    void changeStatus(String id);
+    void changeStatus(UUID id, PolicyChangeStatus policyChangeStatus);
 
-    void delete(String id);
+    void delete(UUID id);
 }

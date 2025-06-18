@@ -6,16 +6,20 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import vn.f19.truecaller.app.common.enums.PolicyStatus;
+import vn.f19.truecaller.app.common.enums.PolicyType;
 import vn.f19.truecaller.app.common.enums.Status;
 import vn.f19.truecaller.app.domain.dto.PaginateDataDto;
 import vn.f19.truecaller.app.domain.dto.TermPolicyResDto;
 import vn.f19.truecaller.app.domain.entity.Audit;
 import vn.f19.truecaller.app.domain.entity.TermPolicy;
 import vn.f19.truecaller.app.domain.mapper.TermPolicyMapper;
+import vn.f19.truecaller.app.domain.payload.request.PolicyChangeStatus;
 import vn.f19.truecaller.app.domain.payload.request.SearchPolicyRequest;
 import vn.f19.truecaller.app.domain.payload.request.TermPolicyRequest;
 import vn.f19.truecaller.app.repository.TermPolicyRepository;
 import vn.f19.truecaller.app.service.TermPolicyService;
+import vn.f19.truecaller.fw.web.rest.base.PagingResponse;
 import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 
 import java.sql.Timestamp;
@@ -23,6 +27,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,23 +36,23 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     private final TermPolicyRepository termPolicyRepository;
 
     @Override
-    public PaginateDataDto<TermPolicyResDto> getTermPolicies(Pageable pageable) {
-        Page<TermPolicy> termPolicies = termPolicyRepository.findAllByStatus(pageable);
+    public PagingResponse<TermPolicyResDto> getTermPolicies(Pageable pageable) {
+        Page<TermPolicy> termPolicies = termPolicyRepository.findAllByStatus(PolicyStatus.ACTIVE, pageable);
         List<TermPolicyResDto> termPoliciesDto = termPolicyMapper.toResDto(termPolicies.getContent());
-        return new PaginateDataDto<>(termPolicies, termPoliciesDto);
+        return new PagingResponse<>(termPolicies, termPoliciesDto);
     }
 
     @Override
-    public PaginateDataDto<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable) {
+    public PagingResponse<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable) {
         Page<TermPolicy> termPolicies = termPolicyRepository
                 .findAll(termPolicySpecification(searchPolicyRequest), pageable);
         List<TermPolicyResDto> termPoliciesDto = termPolicyMapper.toResDto(termPolicies.getContent());
-        return new PaginateDataDto<>(termPolicies, termPoliciesDto);
+        return new PagingResponse<>(termPolicies, termPoliciesDto);
     }
 
     @Override
-    public String detail(String version) {
-        TermPolicy termPolicy = termPolicyRepository.findByVersionAndStatus(version, Status.ACTIVE)
+    public String detail(PolicyType policyType) {
+        TermPolicy termPolicy = termPolicyRepository.findByTypeAndStatus(policyType, PolicyStatus.ACTIVE)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách"));
         termPolicy.setContent("<body><html>" + termPolicy.getContent() + "</body></html>");
         return termPolicy.getContent();
@@ -61,7 +66,7 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     }
 
     @Override
-    public String update(TermPolicyRequest termPolicyRequest, String id) {
+    public String update(TermPolicyRequest termPolicyRequest, UUID id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách: " + id));
         termPolicyMapper.partialUpdate(termPolicy, termPolicyRequest);
@@ -70,18 +75,27 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     }
 
     @Override
-    public void changeStatus(String id) {
+    public void changeStatus(UUID id, PolicyChangeStatus policyChangeStatus) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setStatus(termPolicy.getStatus().equals(Status.INACTIVE) ? Status.ACTIVE : Status.INACTIVE);
+
+        if (policyChangeStatus.getStatus().equals(PolicyStatus.ACTIVE)) {
+            TermPolicy existPolicySameType = termPolicyRepository.findByStatusAndType(PolicyStatus.ACTIVE, termPolicy.getType()).orElse(null);
+
+            if (existPolicySameType != null) {
+                throw new RuntimeException("Đang có chính sách cùng loại đang hiện hành !");
+            }
+        }
+
+        termPolicy.setStatus(policyChangeStatus.getStatus());
         termPolicyRepository.save(termPolicy);
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(UUID id) {
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chính sách: " + id));
-        termPolicy.setStatus(Status.DELETED);
+        termPolicy.setStatus(PolicyStatus.DELETED);
         termPolicyRepository.save(termPolicy);
     }
 
@@ -116,10 +130,11 @@ public class TermPolicyServiceImpl implements TermPolicyService {
                 }
             }
 
-            if (searchPolicyRequest.getIsActive() != null) {
-                predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.status), searchPolicyRequest.getIsActive()));
+            if (searchPolicyRequest.getStatus() != null) {
+                predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.status), searchPolicyRequest.getStatus()));
             }
 
+            predicates.add(criteriaBuilder.notEqual(root.get(TermPolicy.Fields.status), PolicyStatus.DELETED));
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
     }

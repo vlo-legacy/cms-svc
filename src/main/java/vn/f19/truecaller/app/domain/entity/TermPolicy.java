@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.UuidGenerator;
-import vn.f19.truecaller.app.common.enums.Status;
+import vn.f19.truecaller.app.common.enums.PolicyStatus;
+import vn.f19.truecaller.app.common.enums.PolicyType;
 
 import java.util.UUID;
 
@@ -35,6 +36,8 @@ public class TermPolicy extends Audit {
     private String content;
 
     @Column(name = "status", nullable = false)
-    private Status status = Status.ACTIVE;
+    private PolicyStatus status = PolicyStatus.DRAFT;
 
+    @Column(name = "type", nullable = false)
+    private PolicyType type;
 }
