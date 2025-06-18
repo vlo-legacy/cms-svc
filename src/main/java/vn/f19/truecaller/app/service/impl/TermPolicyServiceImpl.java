@@ -53,7 +53,7 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     @Override
     public String detail(PolicyType policyType) {
         TermPolicy termPolicy = termPolicyRepository.findByTypeAndStatus(policyType, PolicyStatus.ACTIVE)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách"));
+                .orElseThrow(() -> new RuntimeException("Không có chính sách " + policyType + " đang hiện hành"));
         termPolicy.setContent("<body><html>" + termPolicy.getContent() + "</body></html>");
         return termPolicy.getContent();
     }
