@@ -16,10 +16,7 @@ spring:
     username: postgres
     password: Haha123
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://192.168.24.101:8081/realms/contrast
+    public-paths: /actuator/**,/v3/api-docs/**,/swagger-ui/**,/.well-known/jwks.json
   jpa:
     hibernate:
       ddl-auto: update
@@ -32,10 +29,7 @@ spring:
     #default-property-inclusion: NON_NULL
   main:
     allow-circular-references: true
-security:
-  authentication:
-    unsecure:
-      paths: /swagger-ui/**, /actuator/**, /v1/countries, /v1/banks, /v1/family-relationships/**, /v1/social-media-links/**
+
 #  authorization:
 #    url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
 springdoc:

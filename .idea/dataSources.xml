@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="true_cms@192.168.24.101" uuid="1272d37f-0003-4ffb-bb60-d4ec1ddbb69d">
+    <data-source source="LOCAL" name="vlo_cms@192.168.24.101" uuid="096fc5d1-d730-4b5b-b2b9-9ba45b5c7495">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <imported>true</imported>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://192.168.24.101:5432/true_cms</jdbc-url>
+      <jdbc-url>jdbc:postgresql://192.168.24.101:5432/vlo_cms</jdbc-url>
       <jdbc-additional-properties>
         <property name="com.intellij.clouds.kubernetes.db.host.port" />
         <property name="com.intellij.clouds.kubernetes.db.enabled" value="false" />

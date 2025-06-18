@@ -3,6 +3,7 @@ package vn.f19.truecaller.app.domain.payload.request;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.f19.truecaller.app.common.enums.PolicyStatus;
 
 @Data
 @AllArgsConstructor
@@ -12,5 +13,5 @@ public class SearchPolicyRequest {
     private String version;
     private String startDate;
     private String endDate;
-    private Boolean isActive;
+    private PolicyStatus status;
 }
