@@ -54,7 +54,11 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     public String detail(PolicyType policyType) {
         TermPolicy termPolicy = termPolicyRepository.findByTypeAndStatus(policyType, PolicyStatus.ACTIVE)
                 .orElseThrow(() -> new RuntimeException("Không có chính sách " + policyType + " đang hiện hành"));
-        termPolicy.setContent("<body><html>" + termPolicy.getContent() + "</body></html>");
+
+        String contentBuilder = String
+                .format("<html><head><meta charset=\"utf-8\" /><title>%s</title></head><body>%s</body></html>", termPolicy.getName(), termPolicy.getContent());
+
+        termPolicy.setContent(contentBuilder);
         return termPolicy.getContent();
     }
 
