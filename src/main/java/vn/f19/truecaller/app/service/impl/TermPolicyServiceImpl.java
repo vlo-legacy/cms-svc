@@ -134,6 +134,10 @@ public class TermPolicyServiceImpl implements TermPolicyService {
                 }
             }
 
+            if (searchPolicyRequest.getPolicyType() != null) {
+                predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.type), searchPolicyRequest.getPolicyType()));
+            }
+
             if (searchPolicyRequest.getStatus() != null) {
                 predicates.add(criteriaBuilder.equal(root.get(TermPolicy.Fields.status), searchPolicyRequest.getStatus()));
             }
