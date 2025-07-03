@@ -13,4 +13,5 @@ public interface WardService {
     void changeStatus(String id);
     void delete(String id);
     PagingResponse<WardResDto> getWardsByProvinceCode(String provinceCode, Pageable pageable);
+    PagingResponse<WardResDto> searchWards(String keyword, Pageable pageable);
 } 

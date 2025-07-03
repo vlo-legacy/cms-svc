@@ -11,9 +11,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.reactive.result.method.annotation.ResponseEntityExceptionHandler;
+import vn.f19.truecaller.fw.web.rest.base.BaseResponse;
 
-import java.util.Date;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @ControllerAdvice
@@ -22,50 +21,46 @@ import java.util.stream.Collectors;
 public class CustomExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
-    public final ResponseEntity<?> handleBadRequestException(BadRequestException ex, WebRequest request) {
+    public final ResponseEntity<BaseResponse<?>> handleBadRequestException(BadRequestException ex, WebRequest request) {
         log.error(ex.getMessage());
-        var error = buildError(request, HttpStatus.BAD_REQUEST, ex.getMessage());
-        return ResponseEntity.badRequest().body(error);
+        return ResponseEntity.badRequest().body(BaseResponse.badRequest(null, ex.getMessage()));
     }
 
     @ExceptionHandler(NotFoundException.class)
-    public final ResponseEntity<?> handleNotFoundException(BadRequestException ex, WebRequest request) {
+    public final ResponseEntity<BaseResponse<?>> handleNotFoundException(NotFoundException ex, WebRequest request) {
         log.error(ex.getMessage());
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(BaseResponse.badRequest(null, ex.getMessage()));
     }
 
     @ExceptionHandler(ValidationException.class)
-    public final ResponseEntity<?> handleValidationException(ValidationException ex, WebRequest request) {
+    public final ResponseEntity<BaseResponse<?>> handleValidationException(ValidationException ex, WebRequest request) {
         log.error(ex.getMessage());
-        var error = buildError(request, HttpStatus.BAD_REQUEST, ex.getMessage());
-        return ResponseEntity.badRequest().body(error);
+        return ResponseEntity.badRequest().body(BaseResponse.badRequest(null, ex.getMessage()));
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public final ResponseEntity<BaseResponse<?>> handleForbiddenException(ForbiddenException ex, WebRequest request) {
+        log.error(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(BaseResponse.forbidden(null, ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public final ResponseEntity<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, WebRequest request) {
+    public final ResponseEntity<BaseResponse<?>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, WebRequest request) {
         log.error(ex.getMessage());
         String errorMessage = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("|"));
-        var error = buildError(request, HttpStatus.BAD_REQUEST, errorMessage);
-        return ResponseEntity.badRequest().body(error);
+        return ResponseEntity.badRequest().body(BaseResponse.badRequest(null, errorMessage));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleGlobalException(Exception ex, WebRequest request) {
+    public ResponseEntity<BaseResponse<?>> handleGlobalException(Exception ex, WebRequest request) {
         log.error(ex.getMessage());
-        var error = buildError(request, HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
-        return ResponseEntity.internalServerError().body(error);
-    }
-
-    private Object buildError(WebRequest request, HttpStatus status, String message) {
-        return Map.of("timestamp", new Date()
-                , "message", message
-                , "status", status.value()
-                , "error", status.getReasonPhrase()
-                , "path", request.getDescription(false)
-        );
+        return ResponseEntity.internalServerError()
+                .body(BaseResponse.internalServerError(null, ex.getMessage()));
     }
 }

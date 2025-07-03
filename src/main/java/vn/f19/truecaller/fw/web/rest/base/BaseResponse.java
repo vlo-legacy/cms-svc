@@ -14,6 +14,7 @@ public class BaseResponse<T> implements Serializable {
     private T data;
     private int code;
     private String message;
+    private boolean success;
 
     public BaseResponse(T data, int code, String message) {
         this.data = data;
@@ -21,12 +22,19 @@ public class BaseResponse<T> implements Serializable {
         this.message = message;
     }
 
+    public BaseResponse(boolean success, String message, T data, int code) {
+        this.success = success;
+        this.message = message;
+        this.data = data;
+        this.code = code;
+    }
+
     public static <T> BaseResponse<T> ok() {
         return new BaseResponse<>(null, HttpStatus.OK.value(), "Success");
     }
 
     public static <T> BaseResponse<T> ok(T data) {
-        return new BaseResponse<>(data, HttpStatus.OK.value(), "Success");
+        return new BaseResponse<>(true, "Success", data, HttpStatus.OK.value());
     }
 
     public static <T> BaseResponse<T> created() {
@@ -53,7 +61,15 @@ public class BaseResponse<T> implements Serializable {
         return new BaseResponse<>(data, HttpStatus.INTERNAL_SERVER_ERROR.value(), message);
     }
 
+    public static <T> BaseResponse<T> forbidden(T data, String message) {
+        return new BaseResponse<>(data, HttpStatus.FORBIDDEN.value(), message);
+    }
+
     public static <T> BaseResponse<T> error(T data, int code, String message) {
         return new BaseResponse<>(data, code, message);
+    }
+
+    public boolean isSuccess() {
+        return success;
     }
 }

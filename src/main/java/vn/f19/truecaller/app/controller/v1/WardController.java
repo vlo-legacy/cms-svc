@@ -81,4 +81,13 @@ public class WardController {
         log.info("Response GET /wards/by-province/{}: {}", provinceCode, response);
         return BaseResponse.ok(response);
     }
+
+    @GetMapping("/search")
+    @Operation(summary = "Search wards by keyword")
+    public BaseResponse<PagingResponse<WardResDto>> searchWards(@RequestParam String keyword, Pageable pageable) {
+        log.info("Request GET /wards/search?keyword={}", keyword);
+        var response = wardService.searchWards(keyword, pageable);
+        log.info("Response GET /wards/search?keyword={}: {}", keyword, response);
+        return BaseResponse.ok(response);
+    }
 } 
