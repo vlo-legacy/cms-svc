@@ -70,4 +70,11 @@ public class WardServiceImpl implements WardService {
         Page<Ward> wards = wardRepository.findByProvinceCode(provinceCode, pageable);
         return new PagingResponse<>(wards, wardMapper.toResDto(wards.getContent()));
     }
+
+    @Override
+    public PagingResponse<WardResDto> searchWards(String keyword, Pageable pageable) {
+        Page<Ward> wards = wardRepository.findByNameContainingIgnoreCaseOrCodeContainingIgnoreCaseOrOldNameContainingIgnoreCaseOrOldCodeContainingIgnoreCase(
+            keyword, keyword, keyword, keyword, pageable);
+        return new PagingResponse<>(wards, wardMapper.toResDto(wards.getContent()));
+    }
 } 

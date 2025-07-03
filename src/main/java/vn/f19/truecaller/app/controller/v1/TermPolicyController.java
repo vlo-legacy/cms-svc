@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.f19.truecaller.app.common.enums.PolicyStatus;
 import vn.f19.truecaller.app.common.enums.PolicyType;
 import vn.f19.truecaller.app.domain.payload.request.PolicyChangeStatus;
 import vn.f19.truecaller.app.domain.payload.request.TermPolicyRequest;

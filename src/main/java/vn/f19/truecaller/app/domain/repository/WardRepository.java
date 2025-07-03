@@ -10,4 +10,5 @@ import java.util.UUID;
 public interface WardRepository extends JpaRepository<Ward, UUID> {
     List<Ward> findByProvinceCode(String provinceCode);
     Page<Ward> findByProvinceCode(String provinceCode, Pageable pageable);
+    Page<Ward> findByNameContainingIgnoreCaseOrCodeContainingIgnoreCaseOrOldNameContainingIgnoreCaseOrOldCodeContainingIgnoreCase(String name, String code, String oldName, String oldCode, Pageable pageable);
 } 
