@@ -68,3 +68,6 @@ management:
 app:
   email:
     use-kafka: true
+
+file:
+  endpoint: /v1/file
