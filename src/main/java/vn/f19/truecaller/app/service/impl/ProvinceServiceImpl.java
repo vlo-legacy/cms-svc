@@ -10,7 +10,7 @@ import vn.f19.truecaller.fw.web.rest.base.PagingResponse;
 import vn.f19.truecaller.app.domain.entity.Province;
 import vn.f19.truecaller.app.domain.mapper.ProvinceMapper;
 import vn.f19.truecaller.app.domain.payload.request.ProvinceRequest;
-import vn.f19.truecaller.app.domain.repository.ProvinceRepository;
+import vn.f19.truecaller.app.repository.ProvinceRepository;
 import vn.f19.truecaller.app.service.ProvinceService;
 import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 

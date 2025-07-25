@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.domain.repository;
+package vn.f19.truecaller.app.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

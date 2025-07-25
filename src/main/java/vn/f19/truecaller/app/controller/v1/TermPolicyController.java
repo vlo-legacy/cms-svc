@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.UUID;
+import jakarta.validation.Valid;
 
 @Slf4j
 @RestController
@@ -67,10 +68,11 @@ public class TermPolicyController {
                 in = ParameterIn.PATH,
                 schema = @Schema(implementation = PolicyType.class, allowableValues = {"TERMS_OF_SERVICE", "PRIVACY_POLICY", "TERMS_OF_USE"})
             )
-            @PathVariable PolicyType type) {
+            @PathVariable PolicyType type,
+            @RequestParam(value = "languageCode", required = false, defaultValue = "vn") String languageCode) {
         return ResponseEntity.ok()
                 .header("Content-Type", "text/html; charset=UTF-8")
-                .body(termPolicyService.detail(type));
+                .body(termPolicyService.detail(type, languageCode));
     }
 
     @PostMapping
@@ -78,7 +80,7 @@ public class TermPolicyController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Thành công")
     })
-    public BaseResponse<?> save(@RequestBody TermPolicyRequest termPolicyRequest) {
+    public BaseResponse<?> save(@RequestBody @Valid TermPolicyRequest termPolicyRequest) {
         log.info("Request POST /policy: {}", termPolicyRequest);
         var response = termPolicyService.save(termPolicyRequest);
         log.info("Response POST /policy: {}", response);
@@ -90,7 +92,7 @@ public class TermPolicyController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Thành công")
     })
-    public BaseResponse<?> update(@RequestBody TermPolicyRequest termPolicyRequest, @PathVariable UUID id) {
+    public BaseResponse<?> update(@RequestBody @Valid TermPolicyRequest termPolicyRequest, @PathVariable UUID id) {
         log.info("Request PUT /policy: {}", termPolicyRequest);
         var response = termPolicyService.update(termPolicyRequest, id);
         log.info("Response PUT /policy: {}", termPolicyRequest);

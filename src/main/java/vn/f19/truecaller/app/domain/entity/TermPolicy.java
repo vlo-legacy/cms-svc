@@ -10,7 +10,9 @@ import org.hibernate.annotations.UuidGenerator;
 import vn.f19.truecaller.app.common.enums.PolicyStatus;
 import vn.f19.truecaller.app.common.enums.PolicyType;
 
+import java.util.ArrayList;
 import java.util.UUID;
+import java.util.List;
 
 @Getter
 @Setter
@@ -32,8 +34,8 @@ public class TermPolicy extends Audit {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String content;
+    @OneToMany(mappedBy = "policy", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PolicyContent> contents = new ArrayList<>();
 
     @Column(name = "status", nullable = false)
     private PolicyStatus status = PolicyStatus.DRAFT;
