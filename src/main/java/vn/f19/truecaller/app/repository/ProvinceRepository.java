@@ -1,4 +1,4 @@
-package vn.f19.truecaller.app.domain.repository;
+package vn.f19.truecaller.app.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import vn.f19.truecaller.app.domain.entity.Province;

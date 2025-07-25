@@ -17,7 +17,7 @@ public interface TermPolicyService {
 
     PagingResponse<TermPolicyResDto> getLists(SearchPolicyRequest searchPolicyRequest, Pageable pageable);
 
-    String detail(PolicyType policyType);
+    String detail(PolicyType policyType, String languageCode);
 
     String save(TermPolicyRequest termPolicyRequest);
 

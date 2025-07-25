@@ -10,7 +10,7 @@ import vn.f19.truecaller.fw.web.rest.base.PagingResponse;
 import vn.f19.truecaller.app.domain.entity.Ward;
 import vn.f19.truecaller.app.domain.mapper.WardMapper;
 import vn.f19.truecaller.app.domain.payload.request.WardRequest;
-import vn.f19.truecaller.app.domain.repository.WardRepository;
+import vn.f19.truecaller.app.repository.WardRepository;
 import vn.f19.truecaller.app.service.WardService;
 import vn.f19.truecaller.fw.web.rest.error.NotFoundException;
 
