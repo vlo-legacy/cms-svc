@@ -24,4 +24,12 @@ public class Constant {
         public static final String TABLE_DATA = "Data";
     }
 
+    public static class CACHE_NAME {
+        public static final String CONFIG = "configs";
+    }
+
+    public static class CACHE_MANAGER {
+        public static final String LONG_TIME = "longTermCacheManager";
+    }
+
 }

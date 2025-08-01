@@ -9,4 +9,16 @@ public enum Status {
 
     INACTIVE, ACTIVE, DELETED;
 
+    public static Status changeStatus(Status currentStatus) {
+        return switch (currentStatus) {
+            case ACTIVE -> INACTIVE;
+            case INACTIVE -> ACTIVE;
+            default -> currentStatus;
+        };
+    }
+
+    public static Status getDeleted() {
+        return Status.DELETED;
+    }
+
 }

@@ -30,6 +30,19 @@ spring:
   main:
     allow-circular-references: true
 
+  redis:
+    host: 192.168.24.101
+    port: 6379
+    timeout: 2000
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+    ttl: 15
+    long-term-ttl: 1440  # 24 giờ (24 * 60 phút)
+  cache:
+    type: redis
 #  authorization:
 #    url: http://192.168.24.101:8081/realms/contrast/protocol/openid-connect/auth
 springdoc:

@@ -5,8 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.domain.Page;
-import vn.f19.truecaller.app.domain.dto.BankResDto;
-import vn.f19.truecaller.app.domain.entity.Bank;
 
 import java.util.List;
 
