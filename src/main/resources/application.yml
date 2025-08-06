@@ -15,6 +15,13 @@ spring:
     url: jdbc:postgresql://192.168.24.101:5432/vlo_cms
     username: postgres
     password: Haha123
+    hikari:
+      maximum-pool-size: 20         # Số connection tối đa
+      minimum-idle: 5               # Số connection idle tối thiểu
+      idle-timeout: 600000          # Timeout (ms) trước khi đóng idle connection
+      max-lifetime: 1800000         # Thời gian sống tối đa của connection (ms)
+      connection-timeout: 30000     # Timeout khi lấy connection từ pool (ms)
+      pool-name: Vlo-HikariPool
   security:
     public-paths: /actuator/**,/v3/api-docs/**,/swagger-ui/**,/.well-known/jwks.json
   jpa:
