@@ -73,36 +73,48 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     @Override
     @Transactional
     public String save(TermPolicyRequest termPolicyRequest) {
-        validateContent(termPolicyRequest);
         TermPolicy termPolicy = termPolicyMapper.toEntity(termPolicyRequest);
-        termPolicyRepository.save(termPolicy);
+        
+        // Tạo PolicyContent và thêm vào collection
+        List<PolicyContent> contents = new ArrayList<>();
         for (PolicyContentRequest req : termPolicyRequest.getContents()) {
             PolicyContent pc = new PolicyContent();
             pc.setPolicy(termPolicy);
             pc.setLanguageCode(req.getLanguageCode());
             pc.setContent(req.getContent());
-            policyContentRepository.save(pc);
+            contents.add(pc);
         }
+        
+        // Gán collection vào TermPolicy
+        termPolicy.setContents(contents);
+        
+        // Chỉ cần lưu TermPolicy, cascade sẽ tự động lưu PolicyContent
+        termPolicyRepository.save(termPolicy);
         return termPolicy.getId().toString();
     }
 
     @Override
     @Transactional
     public String update(TermPolicyRequest termPolicyRequest, UUID id) {
-        validateContent(termPolicyRequest);
         TermPolicy termPolicy = termPolicyRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy chính sách: " + id));
+        
         termPolicyMapper.partialUpdate(termPolicy, termPolicyRequest);
-        termPolicyRepository.save(termPolicy);
+        
+        // Xóa tất cả PolicyContent cũ (orphanRemoval sẽ xử lý)
+        termPolicy.getContents().clear();
+
+        // Tạo PolicyContent mới và thêm vào collection
         for (PolicyContentRequest req : termPolicyRequest.getContents()) {
-            Optional<PolicyContent> policyContentOptional = policyContentRepository.findByPolicyIdAndLanguageCode(id, req.getLanguageCode());
-            PolicyContent pc;
-            pc = policyContentOptional.orElseGet(PolicyContent::new);
+            PolicyContent pc = new PolicyContent();
             pc.setPolicy(termPolicy);
             pc.setLanguageCode(req.getLanguageCode());
             pc.setContent(req.getContent());
-            policyContentRepository.save(pc);
+            termPolicy.getContents().add(pc);
         }
+
+        // Chỉ cần lưu TermPolicy
+        termPolicyRepository.save(termPolicy);
         return termPolicy.getId().toString();
     }
 
@@ -177,16 +189,5 @@ public class TermPolicyServiceImpl implements TermPolicyService {
     public static Timestamp convertStringToTimestamp(String dateString) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
         return new Timestamp(dateFormat.parse(dateString).getTime());
-    }
-
-    private void validateContent(TermPolicyRequest termPolicyRequest) {
-        if (termPolicyRequest.getContents() == null || termPolicyRequest.getContents().isEmpty()) {
-            throw new RuntimeException("Không có nội dung chính sách!");
-        }
-        for (PolicyContentRequest req : termPolicyRequest.getContents()) {
-            if (req.getLanguageCode() == null || req.getLanguageCode().isBlank()) {
-                throw new RuntimeException("Không có languageCode!");
-            }
-        }
     }
 }

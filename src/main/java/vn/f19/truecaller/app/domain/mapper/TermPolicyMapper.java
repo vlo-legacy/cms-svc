@@ -23,5 +23,6 @@ public abstract class TermPolicyMapper implements EntityMapper<TermPolicyRequest
     public abstract TermPolicy toEntity(TermPolicyRequest request);
 
     @Mapping(target = "contents", ignore = true)
+    @Mapping(target = "status", ignore = true)
     public abstract void partialUpdate(@MappingTarget TermPolicy entity, TermPolicyRequest dto);
 }
