@@ -1,6 +1,7 @@
 package vn.f19.truecaller.app.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
@@ -21,10 +22,12 @@ public class Audit {
 
 	@JsonIgnore
 	@CreationTimestamp
+	@Column(nullable = false)
 	private LocalDateTime createdAt;
 
 	@JsonIgnore
 	@UpdateTimestamp
+	@Column(nullable = false)
 	private LocalDateTime updatedAt;
 
 }

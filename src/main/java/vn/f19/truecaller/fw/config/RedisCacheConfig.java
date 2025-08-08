@@ -1,5 +1,6 @@
 package vn.f19.truecaller.fw.config;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +50,11 @@ public class RedisCacheConfig {
         
         // Remove default typing to avoid JSON parsing issues with request bodies
         // We'll handle type conversion manually in the service layer
-        
+        objectMapper.activateDefaultTyping(
+                objectMapper.getPolymorphicTypeValidator(),
+                ObjectMapper.DefaultTyping.NON_FINAL,
+                JsonTypeInfo.As.PROPERTY
+        );
         return objectMapper;
     }
 

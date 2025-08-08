@@ -7,13 +7,15 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import vn.f19.truecaller.app.domain.dto.ConfigDto;
 import vn.f19.truecaller.app.service.ConfigService;
 import vn.f19.truecaller.fw.web.rest.base.BaseResponse;
 
 import java.util.Set;
-import java.util.UUID;
 
 @Slf4j
 @RestController

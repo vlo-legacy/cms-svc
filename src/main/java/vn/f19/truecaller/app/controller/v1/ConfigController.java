@@ -29,7 +29,7 @@ public class ConfigController {
     public BaseResponse<PagingResponse<ConfigDto>> getConfigs(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Status status,
-            @RequestParam Pageable pageable) {
+            Pageable pageable) {
         log.info("Request GET /configs");
         var response = service.getConfigs(new ConfigFilter(keyword, status, pageable));
         log.info("Response GET /configs: {}", response);
@@ -60,7 +60,7 @@ public class ConfigController {
         log.info("Request PUT /configs/{}: {}", id, configRequest);
         configRequest.setId(id);
         var response = service.save(configRequest);
-        log.info("Response PUT /wards/{}: {}", id, response);
+        log.info("Response PUT /configs/{}: {}", id, response);
         return BaseResponse.ok(response);
     }
 
