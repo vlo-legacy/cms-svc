@@ -44,4 +44,13 @@ public class ConfigInternalController {
         return BaseResponse.ok(response);
     }
 
+    @GetMapping("/value-of-key/{key}")
+    @Operation(summary = "Get value of key")
+    public BaseResponse<String> getValueOfKey(@Valid @NotEmpty @PathVariable String key) {
+        log.info("Request GET /configs/value-of-key/{}", key);
+        var response = service.getValOfKey(key);
+        log.info("Response GET /configs/value-of-key/{}: {}", key, response);
+        return BaseResponse.ok(response);
+    }
+
 } 

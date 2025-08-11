@@ -65,13 +65,20 @@ public class ConfigService {
         return configRepository.getKeysExcludeStatus(Status.DELETED);
     }
 
-    @Cacheable(value = Constant.CACHE_NAME.CONFIG, key = "#key", cacheManager = Constant.CACHE_MANAGER.LONG_TIME)
     public ConfigDto getByKey(String key) {
-        Config config = configRepository.findByKey(key).orElseThrow(()-> new NotFoundException("Config not found"));
-        return configMapper.toDto(config);
+        return configMapper.toDto(findByKey(key));
+    }
+
+    @Cacheable(value = Constant.CACHE_NAME.CONFIG, key = "#key", cacheManager = Constant.CACHE_MANAGER.LONG_TIME)
+    public String getValOfKey(String key) {
+        return configMapper.toDto(findByKey(key)).getValue();
     }
 
     private Config findById(UUID id) {
         return configRepository.findById(id).orElseThrow(()-> new NotFoundException("Config not found"));
+    }
+
+    private Config findByKey(String key) {
+        return configRepository.findByKey(key).orElseThrow(()-> new NotFoundException("Config not found"));
     }
 }

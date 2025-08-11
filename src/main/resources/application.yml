@@ -47,7 +47,7 @@ spring:
         max-idle: 8
         min-idle: 0
     ttl: 15
-    long-term-ttl: 1440  # 24 giờ (24 * 60 phút)
+    long-term-ttl: 7  # day
   cache:
     type: redis
 #  authorization:
