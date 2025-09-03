@@ -48,6 +48,7 @@ spring:
         min-idle: 0
     ttl: 15
     long-term-ttl: 7  # day
+    addresses: 192.168.24.101:7001,192.168.24.101:7002,192.168.24.101:7003
   cache:
     type: redis
 #  authorization:
@@ -90,4 +91,4 @@ app:
     use-kafka: true
 
 file:
-  endpoint: /v1/file
+  endpoint: https://api6-vlo.osdev.cloud/v1/file

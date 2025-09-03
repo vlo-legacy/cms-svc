@@ -18,6 +18,7 @@ public class RedisProperties {
     private int longTermTtl = 7; // 7 days
     
     private Lettuce lettuce = new Lettuce();
+    private String addresses;
     
     @Data
     public static class Lettuce {
