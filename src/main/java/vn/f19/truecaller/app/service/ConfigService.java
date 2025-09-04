@@ -26,8 +26,8 @@ public class ConfigService {
     private final ConfigMapper configMapper;
 
     public PagingResponse<ConfigDto> getConfigs(ConfigFilter configFilter) {
-        Page<Config> page = configRepository.search(configFilter, configFilter.getPageable());
-        return new PagingResponse<>(page, configMapper.toDto(page.getContent()));
+        Page<ConfigDto> page = configRepository.search(configFilter, configFilter.getPageable());
+        return new PagingResponse<>(page, page.getContent());
     }
 
     public ConfigDto getById(UUID id) {

@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisClusterConfiguration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
@@ -20,6 +20,7 @@ import vn.f19.truecaller.app.common.Constant;
 import vn.f19.truecaller.fw.config.property.RedisProperties;
 
 import java.time.Duration;
+import java.util.List;
 
 @Configuration
 @RequiredArgsConstructor
@@ -30,16 +31,18 @@ public class RedisCacheConfig {
 
     @Bean
     public RedisConnectionFactory redisConnectionFactory() {
-        RedisStandaloneConfiguration config = new RedisStandaloneConfiguration();
-        config.setHostName(redisProperties.getHost());
-        config.setPort(redisProperties.getPort());
-        config.setDatabase(redisProperties.getDatabase());
-        
-        if (redisProperties.getPassword() != null && !redisProperties.getPassword().trim().isEmpty()) {
-            config.setPassword(redisProperties.getPassword());
-        }
-        
-        return new LettuceConnectionFactory(config);
+        RedisClusterConfiguration clusterConfig = new RedisClusterConfiguration(List.of(redisProperties.getAddresses().split(",")));
+        return new LettuceConnectionFactory(clusterConfig);
+//        RedisStandaloneConfiguration config = new RedisStandaloneConfiguration();
+//        config.setHostName(redisProperties.getHost());
+//        config.setPort(redisProperties.getPort());
+//        config.setDatabase(redisProperties.getDatabase());
+//
+//        if (redisProperties.getPassword() != null && !redisProperties.getPassword().trim().isEmpty()) {
+//            config.setPassword(redisProperties.getPassword());
+//        }
+//
+//        return new LettuceConnectionFactory(config);
     }
 
     @Bean("redisObjectMapper")
