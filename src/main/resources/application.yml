@@ -22,6 +22,11 @@ spring:
       max-lifetime: 1800000         # Thời gian sống tối đa của connection (ms)
       connection-timeout: 30000     # Timeout khi lấy connection từ pool (ms)
       pool-name: Vlo-HikariPool
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: false
   security:
     public-paths: /actuator/**,/v3/api-docs/**,/swagger-ui/**,/.well-known/jwks.json
   jpa:
