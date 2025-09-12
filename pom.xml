@@ -9,11 +9,11 @@
         <version>3.4.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>vn.f19.truecaller</groupId>
+    <groupId>vn.f19.vlo</groupId>
     <artifactId>cms-svc</artifactId>
     <version>0.0.1</version>
     <name>cms-svc</name>
-    <description>truecaller cms-svc</description>
+    <description>vlo cms-svc</description>
     <properties>
         <java.version>17</java.version>
     </properties>

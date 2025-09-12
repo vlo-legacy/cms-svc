@@ -2,6 +2,9 @@ server:
   port: 8093
   servlet:
     context-path: /cms
+
+environment: dev
+
 spring:
   kafka:
     bootstrap-servers: 103.17.140.141:9092
