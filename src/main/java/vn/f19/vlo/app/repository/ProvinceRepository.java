@@ -1,0 +1,8 @@
+package vn.f19.vlo.app.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import vn.f19.vlo.app.domain.entity.Province;
+import java.util.UUID;
+
+public interface ProvinceRepository extends JpaRepository<Province, UUID> {
+} 
